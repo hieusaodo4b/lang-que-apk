@@ -1,0 +1,366 @@
+{
+ "chi_mang": {
+  "o": [
+   157,
+   111
+  ],
+  "cot": 10,
+  "so": 15,
+  "nhip": 30,
+  "goc": [
+   61.0,
+   86.0
+  ],
+  "lap": false
+ },
+ "no_lua": {
+  "o": [
+   183,
+   160
+  ],
+  "cot": 10,
+  "so": 20,
+  "nhip": 26,
+  "goc": [
+   103.0,
+   117.0
+  ],
+  "lap": false
+ },
+ "khoi_tan": {
+  "o": [
+   81,
+   71
+  ],
+  "cot": 10,
+  "so": 24,
+  "nhip": 34,
+  "goc": [
+   37.0,
+   62.0
+  ],
+  "lap": false
+ },
+ "hoi_mau": {
+  "o": [
+   40,
+   76
+  ],
+  "cot": 10,
+  "so": 33,
+  "nhip": 26,
+  "goc": [
+   20.0,
+   68.0
+  ],
+  "lap": false
+ },
+ "len_cap": {
+  "o": [
+   154,
+   130
+  ],
+  "cot": 10,
+  "so": 53,
+  "nhip": 28,
+  "goc": [
+   77.0,
+   109.0
+  ],
+  "lap": false
+ },
+ "vong_bang": {
+  "o": [
+   253,
+   121
+  ],
+  "cot": 10,
+  "so": 21,
+  "nhip": 26,
+  "goc": [
+   126.0,
+   88.0
+  ],
+  "lap": false
+ },
+ "gai_bang": {
+  "o": [
+   97,
+   36
+  ],
+  "cot": 10,
+  "so": 21,
+  "nhip": 32,
+  "goc": [
+   8.1,
+   31.3
+  ],
+  "lap": false
+ },
+ "cong_xoay": {
+  "o": [
+   76,
+   64
+  ],
+  "cot": 10,
+  "so": 36,
+  "nhip": 15,
+  "goc": [
+   38.1,
+   58.7
+  ],
+  "lap": true
+ },
+ "la_roi": {
+  "o": [
+   320,
+   180
+  ],
+  "cot": 10,
+  "so": 100,
+  "nhip": 10,
+  "goc": [
+   160.0,
+   170.0
+  ],
+  "lap": true
+ },
+ "tkc_vong_xanh": {
+  "o": [
+   104,
+   104
+  ],
+  "cot": 8,
+  "so": 9,
+  "nhip": 18,
+  "goc": [
+   52.0,
+   52.0
+  ],
+  "lap": false
+ },
+ "tkc_vong_lua": {
+  "o": [
+   104,
+   104
+  ],
+  "cot": 8,
+  "so": 9,
+  "nhip": 18,
+  "goc": [
+   52.0,
+   52.0
+  ],
+  "lap": false
+ },
+ "tkc_vong_ngoc": {
+  "o": [
+   120,
+   120
+  ],
+  "cot": 8,
+  "so": 9,
+  "nhip": 18,
+  "goc": [
+   60.0,
+   60.0
+  ],
+  "lap": false
+ },
+ "tkc_vong_kim": {
+  "o": [
+   136,
+   136
+  ],
+  "cot": 8,
+  "so": 10,
+  "nhip": 18,
+  "goc": [
+   68.0,
+   68.0
+  ],
+  "lap": false
+ },
+ "tkc_chuong": {
+  "o": [
+   352,
+   228
+  ],
+  "cot": 8,
+  "so": 14,
+  "nhip": 22,
+  "goc": [
+   176.0,
+   114.0
+  ],
+  "lap": false
+ },
+ "tkc_dat_trang": {
+  "o": [
+   108,
+   84
+  ],
+  "cot": 8,
+  "so": 9,
+  "nhip": 18,
+  "goc": [
+   54.0,
+   59.28
+  ],
+  "lap": false
+ },
+ "tkc_dat_vang": {
+  "o": [
+   108,
+   84
+  ],
+  "cot": 8,
+  "so": 9,
+  "nhip": 18,
+  "goc": [
+   54.0,
+   59.28
+  ],
+  "lap": false
+ },
+ "tkc_dam": {
+  "o": [
+   76,
+   72
+  ],
+  "cot": 8,
+  "so": 8,
+  "nhip": 18,
+  "goc": [
+   38.0,
+   52.4
+  ],
+  "lap": false
+ },
+ "tkc_tia_vang": {
+  "o": [
+   68,
+   32
+  ],
+  "cot": 8,
+  "so": 8,
+  "nhip": 18,
+  "goc": [
+   4,
+   16.0
+  ],
+  "lap": false
+ },
+ "tkc_tia_ngoc": {
+  "o": [
+   68,
+   32
+  ],
+  "cot": 8,
+  "so": 8,
+  "nhip": 18,
+  "goc": [
+   4,
+   16.0
+  ],
+  "lap": false
+ },
+ "tkc_cheo": {
+  "o": [
+   72,
+   72
+  ],
+  "cot": 8,
+  "so": 8,
+  "nhip": 18,
+  "goc": [
+   36.0,
+   36.0
+  ],
+  "lap": false
+ },
+ "tkc_tia_lua": {
+  "o": [
+   80,
+   80
+  ],
+  "cot": 8,
+  "so": 8,
+  "nhip": 18,
+  "goc": [
+   40.0,
+   40.0
+  ],
+  "lap": false
+ },
+ "tkc_cung_trang": {
+  "o": [
+   38,
+   62
+  ],
+  "cot": 8,
+  "so": 8,
+  "nhip": 20,
+  "goc": [
+   2,
+   31.0
+  ],
+  "lap": false
+ },
+ "tkc_cung_vang": {
+  "o": [
+   38,
+   62
+  ],
+  "cot": 8,
+  "so": 8,
+  "nhip": 20,
+  "goc": [
+   2,
+   31.0
+  ],
+  "lap": false
+ },
+ "tkc_cung_muc": {
+  "o": [
+   52,
+   88
+  ],
+  "cot": 8,
+  "so": 8,
+  "nhip": 20,
+  "goc": [
+   2,
+   44.0
+  ],
+  "lap": false
+ },
+ "tkc_cung_xanh": {
+  "o": [
+   42,
+   70
+  ],
+  "cot": 8,
+  "so": 8,
+  "nhip": 20,
+  "goc": [
+   2,
+   35.0
+  ],
+  "lap": false
+ },
+ "tkc_loe": {
+  "o": [
+   36,
+   36
+  ],
+  "cot": 6,
+  "so": 6,
+  "nhip": 20,
+  "goc": [
+   18.0,
+   18.0
+  ],
+  "lap": false
+ }
+}

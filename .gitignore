@@ -1,0 +1,9 @@
+__pycache__/
+build/
+dist/
+save_data*
+sao_luu/
+loi_game.txt
+may_chu/
+vao_lang.json
+assets/may_chu.txt
