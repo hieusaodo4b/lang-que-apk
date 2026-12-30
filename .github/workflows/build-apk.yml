@@ -39,6 +39,21 @@ jobs:
           python3 -m pip install --break-system-packages \
             "git+https://github.com/kivy/buildozer.git" \
             cython setuptools wheel
+          python3 - <<'PY'
+          import inspect, pathlib
+          from buildozer.targets import android
+          path = pathlib.Path(inspect.getfile(android))
+          src = path.read_text(encoding="utf-8")
+          old = "            build_tools_versions.append(parse(version))"
+          new = (
+              "            parsed = parse(version)\n"
+              "            if not parsed.is_prerelease:\n"
+              "                build_tools_versions.append(parsed)"
+          )
+          assert old in src, "Buildozer patch target not found"
+          path.write_text(src.replace(old, new, 1), encoding="utf-8")
+          print("Patched Buildozer to skip prerelease build-tools:", path)
+          PY
 
       - name: Khôi phục bộ đệm Buildozer
         uses: actions/cache@v4
