@@ -1,8 +1,6 @@
 """Custom python-for-android recipe for pygame-ce 2.5.6 (SDL2 bootstrap)."""
 from os.path import exists, join
 
-import sh
-from pythonforandroid.logger import info, shprint
 from pythonforandroid.recipe import CompiledComponentsPythonRecipe
 from pythonforandroid.util import current_directory
 
@@ -16,21 +14,12 @@ class PygameCeRecipe(CompiledComponentsPythonRecipe):
 
     depends = ["sdl2", "sdl2_image", "sdl2_mixer", "sdl2_ttf", "setuptools", "jpeg", "png"]
     conflicts = ["pygame"]
+    hostpython_prerequisites = ["cython", "setuptools"]
 
     call_hostpython_via_targetpython = False
     install_in_hostpython = False
 
-    def _ensure_hostpython_build_deps(self):
-        hostpython = sh.Command(self.hostpython_location)
-        try:
-            shprint(hostpython, "-c", "import Cython, setuptools")
-        except Exception:
-            info("Installing Cython and setuptools into hostpython3 for pygame-ce build...")
-            shprint(hostpython, "-m", "pip", "install", "--upgrade", "cython", "setuptools")
-
-    def prebuild_arch(self, arch):
-        super().prebuild_arch(arch)
-        self._ensure_hostpython_build_deps()
+    def _write_android_setup(self, arch):
         with current_directory(self.get_build_dir(arch.arch)):
             setup_template = open(join("buildconfig", "Setup.Android.SDL2.in"), encoding="utf-8").read()
 
@@ -79,6 +68,10 @@ class PygameCeRecipe(CompiledComponentsPythonRecipe):
             )
             with open("Setup", "w", encoding="utf-8") as handle:
                 handle.write(setup_file)
+
+    def build_compiled_components(self, arch):
+        self._write_android_setup(arch)
+        super().build_compiled_components(arch)
 
     def get_recipe_env(self, arch):
         env = super().get_recipe_env(arch)

@@ -26,12 +26,15 @@ jobs:
       - name: Cài công cụ hệ thống & JDK 17
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            git zip unzip openjdk-17-jdk python3-pip python3-venv \
+          sudo apt-get install -y --no-install-recommends \
             autoconf automake autopoint gettext libtool libltdl-dev \
-            pkg-config zlib1g-dev libncurses-dev cmake libffi-dev \
-            libssl-dev build-essential ccache lld patch
-          echo "JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64" >> "$GITHUB_ENV"
+            zlib1g-dev libncurses-dev libffi-dev libssl-dev ccache lld patch
+          if [ -n "$JAVA_HOME_17_X64" ]; then
+            echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          else
+            sudo apt-get install -y --no-install-recommends openjdk-17-jdk-headless
+            echo "JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64" >> "$GITHUB_ENV"
+          fi
 
       - name: Cài Buildozer
         run: |
