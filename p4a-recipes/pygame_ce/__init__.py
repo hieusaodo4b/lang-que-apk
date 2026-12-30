@@ -1,7 +1,9 @@
 """Custom python-for-android recipe for pygame-ce 2.5.6 (SDL2 bootstrap)."""
-import re
+import glob
+import shutil
 from os.path import exists, join
 
+import sh
 from pythonforandroid.logger import info, shprint
 from pythonforandroid.recipe import CompiledComponentsPythonRecipe
 from pythonforandroid.util import current_directory
@@ -21,26 +23,8 @@ class PygameCeRecipe(CompiledComponentsPythonRecipe):
     call_hostpython_via_targetpython = False
     install_in_hostpython = False
 
-    def _patch_pyproject_for_setuptools(self):
-        """Keep pyproject.toml (needed by buildconfig/get_version.py) but switch build-backend from mesonpy to setuptools."""
-        if not exists("pyproject.toml"):
-            return
-        with open("pyproject.toml", encoding="utf-8") as handle:
-            text = handle.read()
-        patched = re.sub(
-            r"\[build-system\].*?(?=\n\[|\Z)",
-            '[build-system]\nrequires = ["setuptools", "cython", "wheel"]\nbuild-backend = "setuptools.build_meta"',
-            text,
-            flags=re.S,
-        )
-        if patched != text:
-            with open("pyproject.toml", "w", encoding="utf-8") as handle:
-                handle.write(patched)
-
     def _write_android_setup(self, arch):
         with current_directory(self.get_build_dir(arch.arch)):
-            self._patch_pyproject_for_setuptools()
-
             setup_template = open(join("buildconfig", "Setup.Android.SDL2.in"), encoding="utf-8").read()
 
             png = self.get_recipe("png", self.ctx)
@@ -94,24 +78,24 @@ class PygameCeRecipe(CompiledComponentsPythonRecipe):
         super().build_compiled_components(arch)
 
     def install_python_package(self, arch, name=None, env=None, is_dir=True):
+        """Install pre-built pygame package directly from build/lib.* without invoking pip/meson."""
         if env is None:
             env = self.get_recipe_env(arch)
-        info(f"Installing {self.name} into site-packages (setuptools backend)")
-        hpenv = env.copy()
+        info(f"Installing {self.name} directly from build/lib.* into site-packages")
+        hostpython = sh.Command(self.hostpython_location)
         with current_directory(self.get_build_dir(arch.arch)):
-            self._patch_pyproject_for_setuptools()
-            shprint(
-                self._host_recipe.pip,
-                "install",
-                ".",
-                "--no-build-isolation",
-                "--no-deps",
-                "--compile",
-                "--target",
-                self.ctx.get_python_install_dir(arch.arch),
-                _env=hpenv,
-                *self.setup_extra_args,
-            )
+            shprint(hostpython, "setup.py", "build_py", _env=env)
+            build_libs = glob.glob("build/lib.*")
+            if not build_libs:
+                raise RuntimeError("pygame_ce build/lib.* directory not found after build_ext")
+            src_pkg = join(build_libs[0], "pygame")
+            dst_pkg = join(self.ctx.get_python_install_dir(arch.arch), "pygame")
+            shutil.copytree(src_pkg, dst_pkg, dirs_exist_ok=True)
+            for fname in ("freesansbold.ttf", "pygame_icon.bmp"):
+                fpath = join("src_py", fname)
+                if exists(fpath):
+                    shutil.copy2(fpath, join(dst_pkg, fname))
+            shprint(hostpython, "-m", "compileall", "-q", dst_pkg, _env=env)
 
     def get_recipe_env(self, arch):
         env = super().get_recipe_env(arch)
