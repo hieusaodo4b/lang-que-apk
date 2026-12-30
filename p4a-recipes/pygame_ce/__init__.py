@@ -1,6 +1,8 @@
 """Custom python-for-android recipe for pygame-ce 2.5.6 (SDL2 bootstrap)."""
+import os
 from os.path import exists, join
 
+from pythonforandroid.logger import info, shprint
 from pythonforandroid.recipe import CompiledComponentsPythonRecipe
 from pythonforandroid.util import current_directory
 
@@ -14,13 +16,18 @@ class PygameCeRecipe(CompiledComponentsPythonRecipe):
 
     depends = ["sdl2", "sdl2_image", "sdl2_mixer", "sdl2_ttf", "setuptools", "jpeg", "png"]
     conflicts = ["pygame"]
-    hostpython_prerequisites = ["cython", "setuptools"]
+    hostpython_prerequisites = ["cython", "setuptools", "wheel"]
 
     call_hostpython_via_targetpython = False
     install_in_hostpython = False
 
     def _write_android_setup(self, arch):
         with current_directory(self.get_build_dir(arch.arch)):
+            # Disable pyproject.toml so pip install uses setuptools/setup.py
+            # instead of meson-python (which fails ARM64 cross-compile sanity checks).
+            if exists("pyproject.toml"):
+                os.replace("pyproject.toml", "pyproject.toml.disabled")
+
             setup_template = open(join("buildconfig", "Setup.Android.SDL2.in"), encoding="utf-8").read()
 
             png = self.get_recipe("png", self.ctx)
@@ -72,6 +79,27 @@ class PygameCeRecipe(CompiledComponentsPythonRecipe):
     def build_compiled_components(self, arch):
         self._write_android_setup(arch)
         super().build_compiled_components(arch)
+
+    def install_python_package(self, arch, name=None, env=None, is_dir=True):
+        if env is None:
+            env = self.get_recipe_env(arch)
+        info(f"Installing {self.name} into site-packages (setuptools legacy backend)")
+        hpenv = env.copy()
+        with current_directory(self.get_build_dir(arch.arch)):
+            if exists("pyproject.toml"):
+                os.replace("pyproject.toml", "pyproject.toml.disabled")
+            shprint(
+                self._host_recipe.pip,
+                "install",
+                ".",
+                "--no-build-isolation",
+                "--no-deps",
+                "--compile",
+                "--target",
+                self.ctx.get_python_install_dir(arch.arch),
+                _env=hpenv,
+                *self.setup_extra_args,
+            )
 
     def get_recipe_env(self, arch):
         env = super().get_recipe_env(arch)
