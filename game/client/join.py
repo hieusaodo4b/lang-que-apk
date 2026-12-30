@@ -5,6 +5,7 @@ File game gửi cho bạn bè đã có sẵn địa chỉ máy chủ (assets/may
 from __future__ import annotations
 
 import json
+import os
 
 import pygame
 
@@ -59,7 +60,11 @@ class JoinScreen:
         pygame.init()
         pygame.key.set_repeat(380, 45)
         if paths.ANDROID:
-            self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+            os.environ.setdefault("SDL_RENDER_SCALE_QUALITY", "1")
+            try:
+                self.screen = pygame.display.set_mode(SIZE, pygame.FULLSCREEN | pygame.SCALED)
+            except pygame.error:
+                self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
         else:
             self.screen = pygame.display.set_mode(SIZE, pygame.RESIZABLE)
         pygame.display.set_caption("Làng Quê Farm Online")
@@ -86,9 +91,13 @@ class JoinScreen:
         return int((pos[0] - view.x) * SIZE[0] / view.w), int((pos[1] - view.y) * SIZE[1] / view.h)
 
     def _show(self) -> None:
-        self.screen.fill((16, 12, 18))
         view = self._view()
-        self.screen.blit(pygame.transform.smoothscale(self.canvas, view.size), view)
+        if view.size == SIZE:
+            self.screen.blit(self.canvas, view)
+        else:
+            self.screen.fill((16, 12, 18))
+            scaler = pygame.transform.scale if paths.ANDROID else pygame.transform.smoothscale
+            self.screen.blit(scaler(self.canvas, view.size), view)
         pygame.display.flip()
 
     def _rows(self) -> list[tuple]:

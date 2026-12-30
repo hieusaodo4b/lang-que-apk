@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import ctypes
 import math
+import os
 import sys
 
 import pygame
@@ -54,7 +55,11 @@ class App:
         self.session.engine.cheats = paths.CHEATS          # lệnh thử trong khung Trò chuyện và phím T
         self.fullscreen = paths.ANDROID
         if paths.ANDROID:
-            self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+            os.environ.setdefault("SDL_RENDER_SCALE_QUALITY", "1")
+            try:
+                self.screen = pygame.display.set_mode(SIZE, pygame.FULLSCREEN | pygame.SCALED)
+            except pygame.error:
+                self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
         else:
             self.screen = pygame.display.set_mode(SIZE, pygame.RESIZABLE)
         pygame.display.set_caption(TITLE)
@@ -348,6 +353,8 @@ class App:
             sharp.lay(self.sheet, target)
         elif view.size == SIZE:
             target.blit(self.canvas, (0, 0))
+        elif paths.ANDROID:                        # trên Android tránh scale 2x + smoothscale CPU tốn nhiều thời gian
+            transform.scale(self.canvas, view.size, target)
         elif view.w % SIZE[0] == 0 and view.h % SIZE[1] == 0:   # phóng số nguyên lần: nét tuyệt đối
             transform.scale(self.canvas, view.size, target)
         elif view.w < SIZE[0]:
@@ -585,7 +592,7 @@ class App:
     def draw(self) -> None:
         ui, whole = self.ui, any(window.whole for window in self.stack)
         ui.enabled = not self.stack
-        self.fine = self.scene.map.sharp = self.scene.map.fine and not whole
+        self.fine = self.scene.map.sharp = (not paths.ANDROID) and self.scene.map.fine and not whole
         ui.canvas = self.sheet if self.fine else self.canvas
         if self.fine:
             self.sheet.fill((0, 0, 0, 0))
@@ -682,12 +689,13 @@ class App:
         """
         ui, hunt, area = self.ui, self.scene.hunt, pygame.Rect(area)
         prey = bool(hunt and ui.hover(area) and hunt.foe_at(self.scene.to_world(ui.mouse)))
-        under, enabled = ui.canvas.subsurface(area).copy(), ui.enabled
+        goal = 0.0 if ui.hover(area) and not prey else 0.62 if prey or self._behind(area) else usual
+        veil = self.veils[name] = self.veils.get(name, 0.0) + (goal - self.veils.get(name, 0.0)) * 0.2
+        under = ui.canvas.subsurface(area).copy() if (veil > 0.02 and not self.fine) else None
+        enabled = ui.enabled
         ui.enabled = enabled and not prey
         draw()
         ui.enabled = enabled
-        goal = 0.0 if ui.hover(area) and not prey else 0.62 if prey or self._behind(area) else usual
-        veil = self.veils[name] = self.veils.get(name, 0.0) + (goal - self.veils.get(name, 0.0)) * 0.2
         if veil <= 0.02:
             return
         if self.fine:                                     # giao diện là tấm trong suốt: bớt độ đậm của chính nó

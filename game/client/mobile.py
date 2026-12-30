@@ -110,6 +110,8 @@ class TouchPad:
         self._mouse_act = False
         self._mouse_dodge = False
         self._claimed_mouse = False
+        self._joy_cache: dict[tuple, pygame.Surface] = {}
+        self._btn_cache: dict[tuple, pygame.Surface] = {}
 
     def begin(self) -> None:
         self.act_pressed = False
@@ -280,24 +282,29 @@ class TouchPad:
         if not self.visible:
             return
 
-        # 1) D-pad / Joystick ảo bên trái dưới
-        pad = pygame.Surface((JOY_RADIUS * 2 + 8, JOY_RADIUS * 2 + 8), pygame.SRCALPHA)
+        # 1) D-pad / Joystick ảo bên trái dưới (cache theo hướng + vị trí núm để không cấp phát lại mỗi khung hình)
         cx = cy = JOY_RADIUS + 4
-        pygame.draw.circle(pad, (24, 18, 22, 115), (cx, cy), JOY_RADIUS)
-        pygame.draw.circle(pad, (246, 226, 184, 175), (cx, cy), JOY_RADIUS, 3)
-        # 4 mũi tên hướng nhỏ
-        for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
-            tip = (cx + dx * (JOY_RADIUS - 11), cy + dy * (JOY_RADIUS - 11))
-            base1 = (cx + dx * (JOY_RADIUS - 21) - dy * 6, cy + dy * (JOY_RADIUS - 21) + dx * 6)
-            base2 = (cx + dx * (JOY_RADIUS - 21) + dy * 6, cy + dy * (JOY_RADIUS - 21) - dx * 6)
-            active_dir = (dx and self.vector[0] == dx) or (dy and self.vector[1] == dy)
-            color = (255, 226, 110, 235) if active_dir else (245, 236, 214, 150)
-            pygame.draw.polygon(pad, color, (tip, base1, base2))
         kx = cx + (self.knob[0] - JOY_CENTER[0])
         ky = cy + (self.knob[1] - JOY_CENTER[1])
-        pygame.draw.circle(pad, (38, 24, 28, 190), (kx, ky), JOY_KNOB + 2)
-        pygame.draw.circle(pad, (238, 178, 78, 215) if self.vector != (0, 0) else (228, 212, 180, 185),
-                           (kx, ky), JOY_KNOB)
+        joy_key = (self.vector, kx, ky)
+        pad = self._joy_cache.get(joy_key)
+        if pad is None:
+            if len(self._joy_cache) > 64:
+                self._joy_cache.clear()
+            pad = pygame.Surface((JOY_RADIUS * 2 + 8, JOY_RADIUS * 2 + 8), pygame.SRCALPHA)
+            pygame.draw.circle(pad, (24, 18, 22, 115), (cx, cy), JOY_RADIUS)
+            pygame.draw.circle(pad, (246, 226, 184, 175), (cx, cy), JOY_RADIUS, 3)
+            for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+                tip = (cx + dx * (JOY_RADIUS - 11), cy + dy * (JOY_RADIUS - 11))
+                base1 = (cx + dx * (JOY_RADIUS - 21) - dy * 6, cy + dy * (JOY_RADIUS - 21) + dx * 6)
+                base2 = (cx + dx * (JOY_RADIUS - 21) + dy * 6, cy + dy * (JOY_RADIUS - 21) - dx * 6)
+                active_dir = (dx and self.vector[0] == dx) or (dy and self.vector[1] == dy)
+                color = (255, 226, 110, 235) if active_dir else (245, 236, 214, 150)
+                pygame.draw.polygon(pad, color, (tip, base1, base2))
+            pygame.draw.circle(pad, (38, 24, 28, 190), (kx, ky), JOY_KNOB + 2)
+            pygame.draw.circle(pad, (238, 178, 78, 215) if self.vector != (0, 0) else (228, 212, 180, 185),
+                               (kx, ky), JOY_KNOB)
+            self._joy_cache[joy_key] = pad
         ui.canvas.blit(pad, (JOY_CENTER[0] - cx, JOY_CENTER[1] - cy))
 
         # 2) Nút hành động chính (Đánh khi đi săn, Dùng/Menu ở làng)
@@ -317,16 +324,19 @@ class TouchPad:
                 font_size=13,
             )
 
-    @staticmethod
-    def _draw_circle_button(ui, center: tuple[int, int], radius: int, label: str,
+    def _draw_circle_button(self, ui, center: tuple[int, int], radius: int, label: str,
                             color: tuple[int, int, int], pressed: bool = False, font_size: int = 15) -> None:
-        size = radius * 2 + 8
-        surf = pygame.Surface((size, size), pygame.SRCALPHA)
         c = radius + 4
-        alpha = 230 if pressed else 175
-        fill = tuple(min(255, ch + 30) for ch in color) if pressed else color
-        pygame.draw.circle(surf, (38, 24, 28, 210), (c, c), radius + 2)
-        pygame.draw.circle(surf, (*fill, alpha), (c, c), radius)
-        pygame.draw.circle(surf, (255, 244, 216, 190), (c, c), radius - 2, 2)
+        key = (radius, color, pressed)
+        surf = self._btn_cache.get(key)
+        if surf is None:
+            size = radius * 2 + 8
+            surf = pygame.Surface((size, size), pygame.SRCALPHA)
+            alpha = 230 if pressed else 175
+            fill = tuple(min(255, ch + 30) for ch in color) if pressed else color
+            pygame.draw.circle(surf, (38, 24, 28, 210), (c, c), radius + 2)
+            pygame.draw.circle(surf, (*fill, alpha), (c, c), radius)
+            pygame.draw.circle(surf, (255, 244, 216, 190), (c, c), radius - 2, 2)
+            self._btn_cache[key] = surf
         ui.canvas.blit(surf, (center[0] - c, center[1] - c))
         ui.text(label, center, font_size, (255, 255, 255), (38, 24, 28), "center")

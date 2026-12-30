@@ -1573,11 +1573,17 @@ class Scene:
         pen.polygon(view, (246, 228, 160), spots)
         pen.polygon(view, (94, 74, 44), spots, 1)
 
+    _SHADOWS: dict[tuple[int, int, int], pygame.Surface] = {}
+
     @staticmethod
     def draw_shadow(view, x, y, width=26, dark=80) -> None:
         k = sharp.grain(view)
-        layer = pygame.Surface((width * k, 8 * k), pygame.SRCALPHA)
-        pygame.draw.ellipse(layer, (60, 40, 20, dark) if dark == 80 else (12, 8, 30, dark), layer.get_rect())
+        key = (width, k, dark)
+        layer = Scene._SHADOWS.get(key)
+        if layer is None:
+            layer = pygame.Surface((width * k, 8 * k), pygame.SRCALPHA)
+            pygame.draw.ellipse(layer, (60, 40, 20, dark) if dark == 80 else (12, 8, 30, dark), layer.get_rect())
+            Scene._SHADOWS[key] = layer
         view.blit(layer, ((round(x) - width // 2, round(y) - 4) if k == 1 else (round((x - width / 2) * k), round((y - 4) * k))))
 
     def _prop_image(self, prop) -> str:
