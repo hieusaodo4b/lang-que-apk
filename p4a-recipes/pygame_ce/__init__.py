@@ -1,5 +1,5 @@
 """Custom python-for-android recipe for pygame-ce 2.5.6 (SDL2 bootstrap)."""
-import os
+import re
 from os.path import exists, join
 
 from pythonforandroid.logger import info, shprint
@@ -21,12 +21,25 @@ class PygameCeRecipe(CompiledComponentsPythonRecipe):
     call_hostpython_via_targetpython = False
     install_in_hostpython = False
 
+    def _patch_pyproject_for_setuptools(self):
+        """Keep pyproject.toml (needed by buildconfig/get_version.py) but switch build-backend from mesonpy to setuptools."""
+        if not exists("pyproject.toml"):
+            return
+        with open("pyproject.toml", encoding="utf-8") as handle:
+            text = handle.read()
+        patched = re.sub(
+            r"\[build-system\].*?(?=\n\[|\Z)",
+            '[build-system]\nrequires = ["setuptools", "cython", "wheel"]\nbuild-backend = "setuptools.build_meta"',
+            text,
+            flags=re.S,
+        )
+        if patched != text:
+            with open("pyproject.toml", "w", encoding="utf-8") as handle:
+                handle.write(patched)
+
     def _write_android_setup(self, arch):
         with current_directory(self.get_build_dir(arch.arch)):
-            # Disable pyproject.toml so pip install uses setuptools/setup.py
-            # instead of meson-python (which fails ARM64 cross-compile sanity checks).
-            if exists("pyproject.toml"):
-                os.replace("pyproject.toml", "pyproject.toml.disabled")
+            self._patch_pyproject_for_setuptools()
 
             setup_template = open(join("buildconfig", "Setup.Android.SDL2.in"), encoding="utf-8").read()
 
@@ -83,11 +96,10 @@ class PygameCeRecipe(CompiledComponentsPythonRecipe):
     def install_python_package(self, arch, name=None, env=None, is_dir=True):
         if env is None:
             env = self.get_recipe_env(arch)
-        info(f"Installing {self.name} into site-packages (setuptools legacy backend)")
+        info(f"Installing {self.name} into site-packages (setuptools backend)")
         hpenv = env.copy()
         with current_directory(self.get_build_dir(arch.arch)):
-            if exists("pyproject.toml"):
-                os.replace("pyproject.toml", "pyproject.toml.disabled")
+            self._patch_pyproject_for_setuptools()
             shprint(
                 self._host_recipe.pip,
                 "install",
